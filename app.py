@@ -73,7 +73,7 @@ if predict_button or stock:
 
     st.subheader("📊 Stock Overview")
 
-    latest_price = float(data["Close"].iloc[-1])
+    latest_price = float(data["Close"].iloc[-1].item())
     highest_price = float(data["High"].max())
     lowest_price = float(data["Low"].min())
 
