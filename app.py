@@ -37,11 +37,6 @@ period = st.sidebar.selectbox(
 
 predict_button = st.sidebar.button("🚀 Run Prediction")
 
-
-# ==========================================================
-# DOWNLOAD STOCK DATA
-# ==========================================================
-
 if predict_button or stock:
 
     try:
@@ -59,10 +54,6 @@ if predict_button or stock:
         st.stop()
 
 
-    # ======================================================
-    # CHECK DATA
-    # ======================================================
-
     if data.empty:
 
         st.error(
@@ -73,22 +64,12 @@ if predict_button or stock:
 
         st.stop()
 
-
-    # ======================================================
-    # HANDLE YFINANCE MULTI-INDEX
-    # ======================================================
-
     if isinstance(data.columns, pd.MultiIndex):
 
         data.columns = data.columns.get_level_values(0)
 
 
     data = data.dropna()
-
-
-    # ======================================================
-    # BASIC STOCK INFORMATION
-    # ======================================================
 
     st.subheader("📊 Stock Overview")
 
@@ -114,10 +95,6 @@ if predict_button or stock:
     )
 
 
-    # ======================================================
-    # HISTORICAL DATA
-    # ======================================================
-
     st.subheader("📋 Historical Stock Data")
 
     st.dataframe(
@@ -126,11 +103,6 @@ if predict_button or stock:
     )
 
 
-    # ======================================================
-    # FEATURE ENGINEERING
-    # ======================================================
-
-    # Moving averages
     data["MA_5"] = data["Close"].rolling(
         window=5
     ).mean()
@@ -139,14 +111,10 @@ if predict_button or stock:
         window=20
     ).mean()
 
-
-    # Daily percentage return
     data["Daily_Return"] = (
         data["Close"].pct_change()
     )
 
-
-    # Rolling volatility
     data["Volatility"] = (
         data["Daily_Return"]
         .rolling(window=5)
@@ -154,21 +122,12 @@ if predict_button or stock:
     )
 
 
-    # Lag features
     data["Lag_1"] = data["Close"].shift(1)
     data["Lag_2"] = data["Close"].shift(2)
     data["Lag_3"] = data["Close"].shift(3)
 
-
-    # Remove missing values created by
-    # rolling windows and lag features
-
     data = data.dropna()
 
-
-    # ======================================================
-    # SELECT FEATURES
-    # ======================================================
 
     features = [
         "Lag_1",
@@ -185,15 +144,6 @@ if predict_button or stock:
     y = data["Close"]
 
 
-    # ======================================================
-    # TIME-SERIES TRAIN / TEST SPLIT
-    # ======================================================
-
-    # 80% training
-    # 20% testing
-    #
-    # IMPORTANT:
-    # shuffle=False because stock data is time-series data.
 
     split_index = int(
         len(data) * 0.8
@@ -206,10 +156,6 @@ if predict_button or stock:
     y_test = y.iloc[split_index:]
 
 
-    # ======================================================
-    # TRAIN LINEAR REGRESSION MODEL
-    # ======================================================
-
     model = LinearRegression()
 
     model.fit(
@@ -217,29 +163,16 @@ if predict_button or stock:
         y_train
     )
 
-
-    # ======================================================
-    # MAKE PREDICTIONS
-    # ======================================================
-
     predictions = model.predict(
         X_test
     )
 
-
-    # ======================================================
-    # MODEL EVALUATION
-    # ======================================================
-
-    # Mean Absolute Error
 
     mae = mean_absolute_error(
         y_test,
         predictions
     )
 
-
-    # Root Mean Squared Error
 
     rmse = np.sqrt(
         mean_squared_error(
@@ -249,24 +182,16 @@ if predict_button or stock:
     )
 
 
-    # R² Score
-
     r2 = r2_score(
         y_test,
         predictions
     )
 
 
-    # ======================================================
-    # PREDICTION ACCURACY
-    # ======================================================
-
     actual_prices = y_test.values
 
     predicted_prices = predictions
 
-
-    # Mean Absolute Percentage Error
 
     mape = np.mean(
         np.abs(
@@ -275,22 +200,12 @@ if predict_button or stock:
         )
     ) * 100
 
-
-    # Convert MAPE into an intuitive
-    # accuracy-like score
-
     prediction_accuracy = max(
         0,
         100 - mape
     )
 
 
-    # ======================================================
-    # DIRECTIONAL ACCURACY
-    # ======================================================
-
-    # Check whether the model correctly
-    # predicted UP or DOWN movement.
 
     actual_direction = np.sign(
         np.diff(actual_prices)
@@ -309,10 +224,6 @@ if predict_button or stock:
         * 100
     )
 
-
-    # ======================================================
-    # MODEL PERFORMANCE DISPLAY
-    # ======================================================
 
     st.subheader("🧠 Model Performance")
 
@@ -337,11 +248,6 @@ if predict_button or stock:
         "R² Score",
         f"{r2:.3f}"
     )
-
-
-    # ======================================================
-    # ACCURACY JUDGER
-    # ======================================================
 
     st.subheader("🎯 Prediction Accuracy Judge")
 
@@ -379,9 +285,6 @@ if predict_button or stock:
         )
 
 
-    # ======================================================
-    # ACTUAL VS PREDICTED GRAPH
-    # ======================================================
 
     st.subheader(
         "📈 Actual vs Predicted Stock Price"
@@ -429,9 +332,6 @@ if predict_button or stock:
     st.pyplot(fig)
 
 
-    # ======================================================
-    # HISTORICAL STOCK TREND
-    # ======================================================
 
     st.subheader(
         "📊 Historical Stock Trend"
@@ -485,9 +385,6 @@ if predict_button or stock:
     st.pyplot(fig2)
 
 
-    # ======================================================
-    # PREDICTED TREND
-    # ======================================================
 
     st.subheader(
         "🔮 Predicted Trend"
@@ -517,10 +414,6 @@ if predict_button or stock:
     )
 
 
-    # ======================================================
-    # TREND JUDGER
-    # ======================================================
-
     if predicted_change > 2:
 
         st.success(
@@ -545,10 +438,6 @@ if predict_button or stock:
             "⚖️ Predicted Trend: Relatively Stable"
         )
 
-
-    # ======================================================
-    # REGRESSION COEFFICIENTS
-    # ======================================================
 
     st.subheader(
         "🔍 Regression Feature Analysis"
@@ -578,11 +467,6 @@ if predict_button or stock:
         coefficients,
         use_container_width=True
     )
-
-
-    # ======================================================
-    # PROJECT INFORMATION
-    # ======================================================
 
     st.subheader(
         "ℹ️ About This Project"
